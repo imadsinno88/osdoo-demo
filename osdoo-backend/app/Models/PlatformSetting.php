@@ -10,6 +10,9 @@ class PlatformSetting extends Model
         'platform_name',
         'platform_logo',
         'platform_favicon',
+        'brand_display_mode',
+        'header_logo_position',
+        'footer_logo_position',
         'support_email',
         'support_phone',
         'facebook_url',
@@ -17,6 +20,8 @@ class PlatformSetting extends Model
         'whatsapp_url',
         'x_url',
         'linkedin_url',
+        'tiktok_url',
+        'website_url',
         'homepage_variant',
         'hero_title',
         'hero_subtitle',
@@ -29,6 +34,10 @@ class PlatformSetting extends Model
         'secondary_color',
         'show_social_links',
         'footer_text',
+        'show_footer',
+        'show_footer_links',
+        'homepage_sections',
+        'pages_config',
     ];
 
     protected $casts = [
@@ -36,6 +45,10 @@ class PlatformSetting extends Model
         'show_restaurants_section' => 'boolean',
         'show_pricing_section' => 'boolean',
         'show_social_links' => 'boolean',
+        'show_footer' => 'boolean',
+        'show_footer_links' => 'boolean',
+        'homepage_sections' => 'array',
+        'pages_config' => 'array',
     ];
 
     public static function current(): self

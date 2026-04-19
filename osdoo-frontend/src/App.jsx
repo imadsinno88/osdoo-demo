@@ -8,6 +8,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import TrackOrderPage from "./pages/TrackOrderPage";
 import OrderSuccessPage from "./pages/OrderSuccessPage";
 import PaymentCancelPage from "./pages/PaymentCancelPage";
+import StaticPage from "./pages/StaticPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -51,6 +52,10 @@ export default function App() {
         <Route path="/payment-cancel" element={<PaymentCancelPage />} />
         <Route path="/payment-expiry" element={<PaymentCancelPage />} />
         <Route path="/payment-error" element={<PaymentCancelPage />} />
+        <Route path="/about" element={<StaticPage />} />
+        <Route path="/contact" element={<StaticPage />} />
+        <Route path="/privacy" element={<StaticPage />} />
+        <Route path="/terms" element={<StaticPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />

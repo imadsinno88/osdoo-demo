@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import AppIcon from "../components/AppIcon";
 import { PLANS } from "../constants/plansCatalog";
 import { usePlatformBranding } from "../hooks/usePlatformBranding";
 
@@ -6,10 +7,10 @@ function FeatureCard({ title, description, icon, primaryColor }) {
   return (
     <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-[0_12px_40px_rgba(15,23,42,0.06)] transition hover:-translate-y-1 hover:shadow-[0_20px_60px_rgba(15,23,42,0.10)]">
       <div
-        className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-xl"
+        className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl"
         style={{ backgroundColor: `${primaryColor}14`, color: primaryColor }}
       >
-        {icon}
+        <AppIcon name={icon} className="h-6 w-6" />
       </div>
       <h3 className="text-xl font-black text-slate-900">{title}</h3>
       <p className="mt-2 text-sm leading-6 text-slate-500">{description}</p>
@@ -116,13 +117,13 @@ function PricingPlanCard({ plan, highlighted, primaryColor }) {
           >
             <span
               className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black"
-              style={{
-                backgroundColor: highlighted ? `${primaryColor}18` : "#f1f5f9",
-                color: highlighted ? primaryColor : "#475569",
-              }}
-            >
-              ✓
-            </span>
+            style={{
+              backgroundColor: highlighted ? `${primaryColor}18` : "#f1f5f9",
+              color: highlighted ? primaryColor : "#475569",
+            }}
+          >
+            <AppIcon name="check" className="h-3 w-3" />
+          </span>
             <span>{feature}</span>
           </li>
         ))}
@@ -157,11 +158,58 @@ function resolveText(value, fallback) {
   return clean || fallback;
 }
 
+function getSectionEnabled(branding, key, fallback = true) {
+  const configured = Array.isArray(branding.homepage_sections)
+    ? branding.homepage_sections.find((section) => section.key === key)
+    : null;
+
+  if (configured) {
+    return configured.enabled !== false;
+  }
+
+  return fallback;
+}
+
+function getPublishedPages(branding) {
+  return Array.isArray(branding.pages_config)
+    ? branding.pages_config.filter((page) => page?.published !== false)
+    : [];
+}
+
+function socialIconName(key) {
+  return String(key || "").replace("_url", "");
+}
+
+function BrandMark({
+  platformName,
+  platformLogo,
+  showBrandLogo,
+  showBrandText,
+  className = "",
+}) {
+  return (
+    <div className={`flex items-center gap-3 ${className}`}>
+      {showBrandLogo ? (
+        <img
+          src={platformLogo}
+          alt={`${platformName} logo`}
+          className="h-9 w-9 rounded-xl object-contain"
+        />
+      ) : null}
+      {showBrandText ? (
+        <p className="text-sm font-black text-slate-900">{platformName}</p>
+      ) : null}
+    </div>
+  );
+}
+
 export default function HomePage() {
   const {
     branding,
     platformName,
     platformLogo,
+    showBrandLogo,
+    showBrandText,
     primaryColor,
     secondaryColor,
     socialLinks,
@@ -187,6 +235,25 @@ export default function HomePage() {
     branding.footer_text,
     "Premium QR Menu & Ordering Platform"
   );
+  const publishedPages = getPublishedPages(branding);
+  const showHero = getSectionEnabled(branding, "hero", true);
+  const showFeatures = getSectionEnabled(
+    branding,
+    "features",
+    branding.show_features_section
+  );
+  const showRestaurants = getSectionEnabled(
+    branding,
+    "restaurants",
+    branding.show_restaurants_section
+  );
+  const showPricing = getSectionEnabled(
+    branding,
+    "pricing",
+    branding.show_pricing_section
+  );
+  const showCta = getSectionEnabled(branding, "cta", true);
+  const showFooter = branding.show_footer !== false && getSectionEnabled(branding, "footer", true);
   const variant = ["A", "B", "C"].includes(branding.homepage_variant)
     ? branding.homepage_variant
     : "A";
@@ -216,6 +283,38 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      <header className="border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur">
+        <div
+          className={`mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+            branding.header_logo_position === "center" ? "text-center sm:flex-col" : ""
+          }`}
+        >
+          <BrandMark
+            platformName={platformName}
+            platformLogo={platformLogo}
+            showBrandLogo={showBrandLogo}
+            showBrandText={showBrandText}
+            className={branding.header_logo_position === "center" ? "justify-center" : ""}
+          />
+          <nav className="flex flex-wrap items-center justify-center gap-3 text-sm font-bold text-slate-600 sm:justify-end">
+            {branding.show_footer_links !== false
+              ? publishedPages.map((page) => (
+                  <Link key={page.slug} to={`/${page.slug}`} className="hover:text-slate-900">
+                    {page.title}
+                  </Link>
+                ))
+              : null}
+            <Link
+              to="/login"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-slate-800"
+            >
+              Login
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      {showHero ? (
       <section className="px-4 pb-8 pt-6 sm:pb-10 sm:pt-8">
         <div className="mx-auto max-w-7xl">
           <div className="rounded-[36px] border border-slate-200 bg-white p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:p-8 lg:p-10">
@@ -339,7 +438,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {branding.show_restaurants_section ? (
+          {showRestaurants ? (
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_12px_40px_rgba(15,23,42,0.05)]">
                 <p className="text-sm font-black text-slate-900">
@@ -371,8 +470,9 @@ export default function HomePage() {
           ) : null}
         </div>
       </section>
+      ) : null}
 
-      {branding.show_features_section ? (
+      {showFeatures ? (
         <section className="px-4 py-8 sm:py-10">
           <div className="mx-auto max-w-7xl">
             <div className="mb-8 max-w-3xl">
@@ -394,25 +494,25 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
               <FeatureCard
-                icon="🍽"
+                icon="menu"
                 title="Live Public Menus"
                 description="Show categories and items in a customer-friendly menu that feels modern and easy to browse."
                 primaryColor={primaryColor}
               />
               <FeatureCard
-                icon="🧾"
+                icon="receipt"
                 title="Smart Checkout"
                 description="Guide customers through a cleaner order flow from cart to order confirmation."
                 primaryColor={primaryColor}
               />
               <FeatureCard
-                icon="📦"
+                icon="store"
                 title="Order Tracking"
                 description="Give customers a dedicated tracking page and let restaurants manage statuses clearly."
                 primaryColor={primaryColor}
               />
               <FeatureCard
-                icon="📊"
+                icon="chart"
                 title="Dashboard Control"
                 description="Manage items, categories, settings, and orders from a premium restaurant dashboard."
                 primaryColor={primaryColor}
@@ -422,7 +522,7 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {branding.show_pricing_section ? (
+      {showPricing ? (
         <section className="px-4 py-8 sm:py-10">
           <div className="mx-auto max-w-7xl">
             <div className="mb-8 max-w-3xl">
@@ -455,6 +555,8 @@ export default function HomePage() {
         </section>
       ) : null}
 
+      {showFeatures ? (
+      <>
       <section className="px-4 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl rounded-[32px] border border-slate-200 bg-white p-6 shadow-[0_16px_50px_rgba(15,23,42,0.05)] sm:p-8">
           <div className="mb-8 max-w-3xl">
@@ -576,7 +678,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </>
+      ) : null}
 
+      {showCta ? (
       <section className="px-4 pb-14 pt-8 sm:pb-16">
         <div className="mx-auto max-w-6xl rounded-[32px] border border-slate-200 bg-white px-6 py-10 text-center shadow-[0_24px_80px_rgba(15,23,42,0.08)] sm:px-10">
           <p
@@ -612,24 +717,44 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      ) : null}
 
+      {showFooter ? (
       <footer className="border-t border-slate-200 bg-white px-4 py-6">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <div
+          className={`mx-auto flex max-w-7xl flex-col gap-3 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left ${
+            branding.footer_logo_position === "center" ? "sm:flex-col sm:text-center" : ""
+          }`}
+        >
           <div>
-            <div className="flex items-center justify-center gap-3 sm:justify-start">
-              {platformLogo ? (
-                <img
-                  src={platformLogo}
-                  alt={`${platformName} logo`}
-                  className="h-8 w-8 rounded-lg object-contain"
-                />
-              ) : null}
-              <p className="text-sm font-black text-slate-900">{platformName}</p>
-            </div>
+            <BrandMark
+              platformName={platformName}
+              platformLogo={platformLogo}
+              showBrandLogo={showBrandLogo}
+              showBrandText={showBrandText}
+              className={
+                branding.footer_logo_position === "center"
+                  ? "justify-center"
+                  : "justify-center sm:justify-start"
+              }
+            />
             <p className="text-sm text-slate-500">{footerText}</p>
           </div>
 
           <div className="space-y-2 text-sm text-slate-400">
+            {branding.show_footer_links !== false && publishedPages.length > 0 ? (
+              <div className="flex flex-wrap justify-center gap-3 sm:justify-end">
+                {publishedPages.map((page) => (
+                  <Link
+                    key={page.slug}
+                    to={`/${page.slug}`}
+                    className="font-bold text-slate-500 transition hover:text-slate-900"
+                  >
+                    {page.title}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
             {socialLinks.length > 0 ? (
               <div className="flex flex-wrap justify-center gap-3 sm:justify-end">
                 {socialLinks.map((link) => (
@@ -638,10 +763,10 @@ export default function HomePage() {
                     href={link.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-bold text-slate-500 transition"
-                    style={{ "--hover-color": primaryColor }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50"
+                    aria-label={link.label}
                   >
-                    {link.label}
+                    <AppIcon name={socialIconName(link.key)} className="h-4 w-4" />
                   </a>
                 ))}
               </div>
@@ -650,6 +775,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      ) : null}
     </div>
   );
 }

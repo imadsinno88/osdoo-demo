@@ -30,7 +30,12 @@ function normalizeRole(role) {
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
-  const { platformName, platformLogo } = usePlatformBranding();
+  const {
+    platformName,
+    platformLogo,
+    showBrandLogo,
+    showBrandText,
+  } = usePlatformBranding();
 
   const user = getStoredUser();
   const restaurant = getStoredRestaurant();
@@ -64,16 +69,18 @@ export default function DashboardLayout() {
           <div className="sticky top-4 overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
             <div className="bg-[radial-gradient(circle_at_top_left,_rgba(20,184,166,0.18),_transparent_45%),linear-gradient(135deg,#0F172A,#111827)] px-5 py-6 text-white">
               <div className="flex items-center gap-3">
-                {platformLogo ? (
+                {showBrandLogo ? (
                   <img
                     src={platformLogo}
                     alt={`${platformName} logo`}
                     className="h-9 w-9 rounded-xl bg-white/10 object-contain p-1"
                   />
                 ) : null}
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200/90">
-                  {isAdmin ? `${platformName} · Platform` : platformName}
-                </p>
+                {showBrandText ? (
+                  <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200/90">
+                    {isAdmin ? `${platformName} · Platform` : platformName}
+                  </p>
+                ) : null}
               </div>
               <h1 className="mt-2 text-xl font-black leading-snug">{sidebarTitle}</h1>
               <p className="mt-2 text-sm leading-relaxed text-slate-200">{sidebarSubtitle}</p>
@@ -118,7 +125,7 @@ export default function DashboardLayout() {
         <main className="min-w-0 flex-1">
           <div className="mb-4 flex items-center justify-between rounded-[28px] border border-slate-200 bg-white px-5 py-4 shadow-sm lg:hidden">
             <div className="flex min-w-0 items-center gap-3">
-              {platformLogo ? (
+              {showBrandLogo ? (
                 <img
                   src={platformLogo}
                   alt={`${platformName} logo`}
@@ -126,9 +133,11 @@ export default function DashboardLayout() {
                 />
               ) : null}
               <div className="min-w-0">
-                <p className="truncate text-xs font-black uppercase tracking-[0.2em] text-teal-600">
-                  {isAdmin ? `${platformName} · Platform` : platformName}
-                </p>
+                {showBrandText ? (
+                  <p className="truncate text-xs font-black uppercase tracking-[0.2em] text-teal-600">
+                    {isAdmin ? `${platformName} · Platform` : platformName}
+                  </p>
+                ) : null}
                 <p className="mt-1 truncate text-sm font-bold text-slate-900">
                   {mobileContextLine}
                 </p>

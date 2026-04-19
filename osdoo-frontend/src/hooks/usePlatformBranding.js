@@ -47,13 +47,26 @@ export function usePlatformBranding() {
       { key: "whatsapp_url", label: "WhatsApp", url: branding.whatsapp_url },
       { key: "x_url", label: "X", url: branding.x_url },
       { key: "linkedin_url", label: "LinkedIn", url: branding.linkedin_url },
+      { key: "tiktok_url", label: "TikTok", url: branding.tiktok_url },
+      { key: "website_url", label: "Website", url: branding.website_url },
     ].filter((link) => String(link.url || "").trim() !== "");
   }, [branding]);
 
+  const platformName =
+    branding.platform_name || DEFAULT_PLATFORM_BRANDING.platform_name;
+  const platformLogo = branding.platform_logo || "";
+  const brandDisplayMode =
+    branding.brand_display_mode || DEFAULT_PLATFORM_BRANDING.brand_display_mode;
+  const showBrandLogo = brandDisplayMode !== "text_only" && Boolean(platformLogo);
+  const showBrandText = brandDisplayMode !== "logo_only" || !platformLogo;
+
   return {
     branding,
-    platformName: branding.platform_name || DEFAULT_PLATFORM_BRANDING.platform_name,
-    platformLogo: branding.platform_logo || "",
+    platformName,
+    platformLogo,
+    brandDisplayMode,
+    showBrandLogo,
+    showBrandText,
     primaryColor: branding.primary_color || DEFAULT_PLATFORM_BRANDING.primary_color,
     secondaryColor:
       branding.secondary_color || DEFAULT_PLATFORM_BRANDING.secondary_color,

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AccordionSection from "../../components/AccordionSection";
+import AppIcon from "../../components/AppIcon";
 import ImageUploadField from "../../components/ImageUploadField";
 import {
   DEFAULT_SYSTEM_SETTINGS,
@@ -27,11 +28,13 @@ const homepageFields = [
 ];
 
 const socialFields = [
-  { key: "facebook_url", label: "Facebook URL" },
-  { key: "instagram_url", label: "Instagram URL" },
-  { key: "whatsapp_url", label: "WhatsApp URL" },
-  { key: "x_url", label: "X URL" },
-  { key: "linkedin_url", label: "LinkedIn URL" },
+  { key: "facebook_url", label: "Facebook URL", icon: "facebook" },
+  { key: "instagram_url", label: "Instagram URL", icon: "instagram" },
+  { key: "whatsapp_url", label: "WhatsApp URL", icon: "whatsapp" },
+  { key: "x_url", label: "X URL", icon: "x" },
+  { key: "linkedin_url", label: "LinkedIn URL", icon: "linkedin" },
+  { key: "tiktok_url", label: "TikTok URL", icon: "tiktok" },
+  { key: "website_url", label: "Website URL", icon: "website" },
 ];
 
 const visibilityFields = [
@@ -51,11 +54,30 @@ const visibilityFields = [
     description: "Display public plan cards on the homepage.",
   },
   {
+    key: "show_footer",
+    label: "Show footer",
+    description: "Render the global footer on public platform pages.",
+  },
+  {
+    key: "show_footer_links",
+    label: "Show footer links",
+    description: "Render published static pages in header and footer links.",
+  },
+  {
     key: "show_social_links",
     label: "Show social links",
-    description: "Display configured social links in public surfaces.",
+    description: "Display configured social icons in public surfaces.",
   },
 ];
+
+const homepageSectionLabels = {
+  hero: "Hero",
+  features: "Features",
+  restaurants: "Restaurants",
+  pricing: "Pricing",
+  cta: "CTA",
+  footer: "Footer",
+};
 
 function FieldInput({ field, value, onChange }) {
   if (field.multiline) {
@@ -80,9 +102,9 @@ function FieldInput({ field, value, onChange }) {
   );
 }
 
-function SettingsSection({ title, description, children }) {
+function SettingsSection({ title, description, children, defaultOpen = true }) {
   return (
-    <AccordionSection title={title} description={description} defaultOpen>
+    <AccordionSection title={title} description={description} defaultOpen={defaultOpen}>
       {children}
     </AccordionSection>
   );
@@ -90,6 +112,42 @@ function SettingsSection({ title, description, children }) {
 
 function normalizePreviewUrl(value) {
   return String(value || "").trim();
+}
+
+function normalizeHomepageSections(sections) {
+  const incoming = Array.isArray(sections) ? sections : [];
+
+  return DEFAULT_PLATFORM_BRANDING.homepage_sections.map((defaultSection) => {
+    const configured = incoming.find((section) => section?.key === defaultSection.key);
+    return {
+      key: defaultSection.key,
+      enabled: configured ? configured.enabled !== false : defaultSection.enabled !== false,
+    };
+  });
+}
+
+function normalizePages(pages) {
+  const incoming = Array.isArray(pages) ? pages : [];
+
+  return DEFAULT_PLATFORM_BRANDING.pages_config.map((defaultPage) => {
+    const configured =
+      incoming.find((page) => String(page?.slug || "") === defaultPage.slug) || {};
+
+    return {
+      slug: defaultPage.slug,
+      title: String(configured.title || defaultPage.title || "").trim(),
+      subtitle: String(configured.subtitle || defaultPage.subtitle || "").trim(),
+      content: String(configured.content || defaultPage.content || ""),
+      published: configured.published !== false,
+      seo_title: String(configured.seo_title || configured.title || defaultPage.seo_title || "").trim(),
+      seo_description: String(
+        configured.seo_description ||
+          configured.subtitle ||
+          defaultPage.seo_description ||
+          ""
+      ).trim(),
+    };
+  });
 }
 
 function socialSummary(form) {
@@ -132,6 +190,12 @@ export default function AdminPlatformSettingsPage() {
     loadSettings();
   }, []);
 
+  const homepageSections = useMemo(
+    () => normalizeHomepageSections(form.homepage_sections),
+    [form.homepage_sections]
+  );
+  const pagesConfig = useMemo(() => normalizePages(form.pages_config), [form.pages_config]);
+
   function updateField(key, value) {
     setForm((prev) => ({
       ...prev,
@@ -143,6 +207,29 @@ export default function AdminPlatformSettingsPage() {
 
   function updateBooleanField(key, checked) {
     updateField(key, checked);
+  }
+
+  function updateHomepageSection(key, checked) {
+    updateField(
+      "homepage_sections",
+      homepageSections.map((section) =>
+        section.key === key ? { ...section, enabled: checked } : section
+      )
+    );
+  }
+
+  function updatePageField(slug, key, value) {
+    updateField(
+      "pages_config",
+      pagesConfig.map((page) =>
+        page.slug === slug
+          ? {
+              ...page,
+              [key]: value,
+            }
+          : page
+      )
+    );
   }
 
   function updateSystemField(key, value) {
@@ -171,6 +258,25 @@ export default function AdminPlatformSettingsPage() {
           homepage_variant: ["A", "B", "C"].includes(form.homepage_variant)
             ? form.homepage_variant
             : DEFAULT_PLATFORM_BRANDING.homepage_variant,
+          brand_display_mode: [
+            "logo_only",
+            "text_only",
+            "logo_and_text",
+          ].includes(form.brand_display_mode)
+            ? form.brand_display_mode
+            : DEFAULT_PLATFORM_BRANDING.brand_display_mode,
+          header_logo_position: ["left", "center"].includes(
+            form.header_logo_position
+          )
+            ? form.header_logo_position
+            : DEFAULT_PLATFORM_BRANDING.header_logo_position,
+          footer_logo_position: ["left", "center"].includes(
+            form.footer_logo_position
+          )
+            ? form.footer_logo_position
+            : DEFAULT_PLATFORM_BRANDING.footer_logo_position,
+          homepage_sections: homepageSections,
+          pages_config: pagesConfig,
         }),
         updateAdminSystemSettings({
           ...systemForm,
@@ -220,6 +326,10 @@ export default function AdminPlatformSettingsPage() {
   const previewName =
     String(form.platform_name || "").trim() ||
     DEFAULT_PLATFORM_BRANDING.platform_name;
+  const brandDisplayMode =
+    form.brand_display_mode || DEFAULT_PLATFORM_BRANDING.brand_display_mode;
+  const shouldShowPreviewLogo = brandDisplayMode !== "text_only" && previewLogo;
+  const shouldShowPreviewText = brandDisplayMode !== "logo_only" || !previewLogo;
 
   return (
     <div className="space-y-6">
@@ -228,8 +338,8 @@ export default function AdminPlatformSettingsPage() {
           Platform Customization
         </h2>
         <p className="mt-2 text-sm text-slate-500">
-          Manage the global white-label identity, homepage content, theme
-          accents, and public visibility controls.
+          Manage the global white-label identity, homepage builder controls,
+          static pages, footer, and social links from one settings source.
         </p>
       </div>
 
@@ -246,27 +356,25 @@ export default function AdminPlatformSettingsPage() {
         >
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/30 bg-white/95 shadow-lg">
-                {previewLogo ? (
+              {shouldShowPreviewLogo ? (
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/30 bg-white/95 shadow-lg">
                   <img
                     src={previewLogo}
                     alt={`${previewName} logo preview`}
                     className="h-full w-full object-contain p-2"
                   />
-                ) : (
-                  <span className="text-2xl font-black text-slate-900">
-                    {previewName.charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
+                </div>
+              ) : null}
 
               <div className="min-w-0">
                 <p className="text-xs font-black uppercase tracking-[0.22em] text-white/75">
-                  Admin Brand Preview
+                  Website Builder Preview
                 </p>
-                <h3 className="mt-1 truncate text-3xl font-black">
-                  {previewName}
-                </h3>
+                {shouldShowPreviewText ? (
+                  <h3 className="mt-1 truncate text-3xl font-black">
+                    {previewName}
+                  </h3>
+                ) : null}
                 <p className="mt-1 text-sm font-semibold text-white/80">
                   {form.support_email || "No support email configured"}
                   {form.support_phone ? ` · ${form.support_phone}` : ""}
@@ -274,7 +382,11 @@ export default function AdminPlatformSettingsPage() {
               </div>
             </div>
 
-            <div className="grid gap-2 text-sm sm:min-w-[220px]">
+            <div className="grid gap-2 text-sm sm:min-w-[240px]">
+              <div className="rounded-2xl border border-white/20 bg-white/15 px-4 py-3 backdrop-blur">
+                <span className="font-black">Display:</span>{" "}
+                {brandDisplayMode.replaceAll("_", " ")}
+              </div>
               <div className="rounded-2xl border border-white/20 bg-white/15 px-4 py-3 backdrop-blur">
                 <span className="font-black">Favicon:</span>{" "}
                 {previewFavicon ? "Configured" : "Not configured"}
@@ -321,13 +433,60 @@ export default function AdminPlatformSettingsPage() {
               </div>
             ))}
 
+            <div>
+              <label className="mb-2 block text-sm font-bold text-slate-800">
+                Brand Display Mode
+              </label>
+              <select
+                value={brandDisplayMode}
+                onChange={(e) => updateField("brand_display_mode", e.target.value)}
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
+              >
+                <option value="logo_and_text">Logo and text</option>
+                <option value="logo_only">Logo only</option>
+                <option value="text_only">Text only</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-bold text-slate-800">
+                Header Logo Position
+              </label>
+              <select
+                value={form.header_logo_position || "left"}
+                onChange={(e) =>
+                  updateField("header_logo_position", e.target.value)
+                }
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
+              >
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-bold text-slate-800">
+                Footer Logo Position
+              </label>
+              <select
+                value={form.footer_logo_position || "left"}
+                onChange={(e) =>
+                  updateField("footer_logo_position", e.target.value)
+                }
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-100"
+              >
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+              </select>
+            </div>
+
             <div className="md:col-span-2">
               <ImageUploadField
                 label="Platform Logo"
                 value={form.platform_logo}
                 folder="platform"
                 onChange={(url) => updateField("platform_logo", url)}
-                helper="Used as the public and dashboard platform logo."
+                helper="Upload or remove the global platform logo."
               />
             </div>
 
@@ -337,15 +496,15 @@ export default function AdminPlatformSettingsPage() {
                 value={form.platform_favicon}
                 folder="platform"
                 onChange={(url) => updateField("platform_favicon", url)}
-                helper="Store the favicon image URL for brand-aware surfaces."
+                helper="Upload or remove the browser favicon image."
               />
             </div>
           </div>
         </SettingsSection>
 
         <SettingsSection
-          title="Appearance"
-          description="Simple no-code controls for the public homepage layout, hero content, and footer text."
+          title="Homepage"
+          description="Lite homepage builder controls for sections, layout variant, text, and buttons."
         >
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -361,6 +520,32 @@ export default function AdminPlatformSettingsPage() {
                 <option value="B">Variant B - Preview First</option>
                 <option value="C">Variant C - Centered</option>
               </select>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 md:col-span-2">
+              <p className="text-sm font-black text-slate-900">
+                Homepage Sections
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {homepageSections.map((section) => (
+                  <label
+                    key={section.key}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3"
+                  >
+                    <span className="text-sm font-bold text-slate-800">
+                      {homepageSectionLabels[section.key] || section.key}
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={section.enabled !== false}
+                      onChange={(e) =>
+                        updateHomepageSection(section.key, e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                    />
+                  </label>
+                ))}
+              </div>
             </div>
 
             {homepageFields.map((field) => (
@@ -382,8 +567,166 @@ export default function AdminPlatformSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
+          title="Pages"
+          description="Template-based static pages shown in public navigation and footer when published."
+          defaultOpen={false}
+        >
+          <div className="space-y-4">
+            {pagesConfig.map((page) => (
+              <div
+                key={page.slug}
+                className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">
+                      /{page.slug}
+                    </p>
+                    <h3 className="mt-1 text-lg font-black text-slate-900">
+                      {page.title || page.slug}
+                    </h3>
+                  </div>
+                  <label className="flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-sm font-bold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={page.published !== false}
+                      onChange={(e) =>
+                        updatePageField(page.slug, "published", e.target.checked)
+                      }
+                      className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                    />
+                    Published
+                  </label>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-bold text-slate-800">
+                      Title
+                    </label>
+                    <input
+                      value={page.title || ""}
+                      onChange={(e) =>
+                        updatePageField(page.slug, "title", e.target.value)
+                      }
+                      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-bold text-slate-800">
+                      SEO Title
+                    </label>
+                    <input
+                      value={page.seo_title || ""}
+                      onChange={(e) =>
+                        updatePageField(page.slug, "seo_title", e.target.value)
+                      }
+                      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-bold text-slate-800">
+                      Subtitle
+                    </label>
+                    <input
+                      value={page.subtitle || ""}
+                      onChange={(e) =>
+                        updatePageField(page.slug, "subtitle", e.target.value)
+                      }
+                      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-bold text-slate-800">
+                      SEO Description
+                    </label>
+                    <input
+                      value={page.seo_description || ""}
+                      onChange={(e) =>
+                        updatePageField(
+                          page.slug,
+                          "seo_description",
+                          e.target.value
+                        )
+                      }
+                      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-bold text-slate-800">
+                      Content
+                    </label>
+                    <textarea
+                      value={page.content || ""}
+                      onChange={(e) =>
+                        updatePageField(page.slug, "content", e.target.value)
+                      }
+                      rows={5}
+                      className="w-full resize-none rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-teal-500 focus:ring-4 focus:ring-teal-100"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </SettingsSection>
+
+        <SettingsSection
+          title="Footer & Social"
+          description="Footer visibility, social icons, and public link controls."
+          defaultOpen={false}
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {visibilityFields.map((field) => (
+              <label
+                key={field.key}
+                className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3"
+              >
+                <input
+                  type="checkbox"
+                  checked={form[field.key] !== false}
+                  onChange={(e) =>
+                    updateBooleanField(field.key, e.target.checked)
+                  }
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                />
+                <span>
+                  <span className="block text-sm font-black text-slate-900">
+                    {field.label}
+                  </span>
+                  <span className="mt-1 block text-sm leading-5 text-slate-500">
+                    {field.description}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {socialFields.map((field) => (
+              <div key={field.key}>
+                <label className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-800">
+                  <AppIcon name={field.icon} className="h-4 w-4 text-slate-500" />
+                  {field.label}
+                </label>
+                <FieldInput
+                  field={field}
+                  value={form[field.key]}
+                  onChange={updateField}
+                />
+              </div>
+            ))}
+          </div>
+        </SettingsSection>
+
+        <SettingsSection
           title="Theme Colors"
           description="Accent colors applied with safe inline styles without changing the Tailwind build."
+          defaultOpen={false}
         >
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -432,39 +775,9 @@ export default function AdminPlatformSettingsPage() {
         </SettingsSection>
 
         <SettingsSection
-          title="Visibility Controls"
-          description="Toggle major public homepage sections and social links without changing code."
-        >
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {visibilityFields.map((field) => (
-              <label
-                key={field.key}
-                className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3"
-              >
-                <input
-                  type="checkbox"
-                  checked={form[field.key] !== false}
-                  onChange={(e) =>
-                    updateBooleanField(field.key, e.target.checked)
-                  }
-                  className="mt-1 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-                />
-                <span>
-                  <span className="block text-sm font-black text-slate-900">
-                    {field.label}
-                  </span>
-                  <span className="mt-1 block text-sm leading-5 text-slate-500">
-                    {field.description}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </SettingsSection>
-
-        <SettingsSection
-          title="Notifications"
+          title="System Settings"
           description="Safe platform-level operational settings that should never edit environment files."
+          defaultOpen={false}
         >
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
@@ -520,30 +833,10 @@ export default function AdminPlatformSettingsPage() {
           </div>
         </SettingsSection>
 
-        <SettingsSection
-          title="Social Links"
-          description="Links are rendered publicly only when social links are enabled and URLs are configured."
-        >
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {socialFields.map((field) => (
-              <div key={field.key}>
-                <label className="mb-2 block text-sm font-bold text-slate-800">
-                  {field.label}
-                </label>
-                <FieldInput
-                  field={field}
-                  value={form[field.key]}
-                  onChange={updateField}
-                />
-              </div>
-            ))}
-          </div>
-        </SettingsSection>
-
         <div className="flex flex-col gap-4 rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
           <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            Settings are used by the existing public homepage and brand-aware
-            surfaces with safe defaults when values are blank.
+            These controls extend the existing platform settings source of truth
+            and keep safe defaults when values are blank.
           </div>
 
           <button
