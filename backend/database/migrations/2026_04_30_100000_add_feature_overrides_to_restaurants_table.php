@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (! Schema::hasTable('restaurants')) {
+            return;
+        }
+
+        if (Schema::hasColumn('restaurants', 'feature_overrides')) {
+            return;
+        }
+
+        Schema::table('restaurants', function (Blueprint $table) {
+            $table->json('feature_overrides')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        if (! Schema::hasTable('restaurants')) {
+            return;
+        }
+
+        if (! Schema::hasColumn('restaurants', 'feature_overrides')) {
+            return;
+        }
+
+        Schema::table('restaurants', function (Blueprint $table) {
+            $table->dropColumn('feature_overrides');
+        });
+    }
+};
