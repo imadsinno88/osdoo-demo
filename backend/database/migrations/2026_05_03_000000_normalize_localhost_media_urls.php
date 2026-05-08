@@ -21,6 +21,9 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (DB::connection()->getDriverName() === 'pgsql') {
+    return;
+}
         $totals = [];
 
         foreach ($this->targets as ['table' => $table, 'column' => $column]) {
