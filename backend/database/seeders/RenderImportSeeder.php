@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\DB;
 
 class RenderImportSeeder extends Seeder
 {
- private array $allowedTables = [
-    'restaurants',
-    'categories',
-    'marketplace_categories',
-    'items',
-    'payment_methods',
-];
+    private array $allowedTables = [
+        'restaurants',
+        'categories',
+        'marketplace_categories',
+        'items',
+        'payment_methods',
+    ];
 
     public function run(): void
     {
@@ -39,7 +39,11 @@ class RenderImportSeeder extends Seeder
                 continue;
             }
 
-            $columns = array_map(fn ($column) => trim($column, " `\n\r\t"), explode(',', $match[2]));
+            $columns = array_map(
+                fn ($column) => trim($column, " `\n\r\t"),
+                explode(',', $match[2])
+            );
+
             $rows = $this->splitRows(trim($match[3]));
 
             foreach ($rows as $rowSql) {
@@ -49,9 +53,15 @@ class RenderImportSeeder extends Seeder
                 foreach ($columns as $index => $column) {
                     $data[$column] = $this->normalizeValue($values[$index] ?? null);
                 }
-if ($table === 'restaurants') {
-    unset($data['marketplace_tags']);
-}
+
+                if ($table === 'restaurants') {
+                    unset($data['marketplace_tags']);
+                }
+
+                if ($table === 'categories' && (int) ($data['restaurant_id'] ?? 0) > 3) {
+                    continue;
+                }
+
                 DB::table($table)->updateOrInsert(
                     ['id' => $data['id'] ?? null],
                     $data
@@ -67,6 +77,7 @@ if ($table === 'restaurants') {
     private function splitRows(string $valuesSql): array
     {
         preg_match_all('/\((.*?)\)(?:,|$)/si', $valuesSql, $matches);
+
         return $matches[1] ?? [];
     }
 
