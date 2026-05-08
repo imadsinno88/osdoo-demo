@@ -30,4 +30,4 @@ RUN chown -R www-data:www-data /var/www/html \
 
 EXPOSE 80
 
-CMD php artisan migrate --force && php artisan optimize:clear && apache2-foreground
+CMD php artisan migrate --force && php artisan db:seed --class=DemoRestaurantSeeder --force && php artisan db:seed --class=RenderImportSeeder --force && php artisan optimize:clear && apache2-foreground
