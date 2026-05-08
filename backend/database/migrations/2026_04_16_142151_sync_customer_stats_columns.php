@@ -55,23 +55,7 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('orders') && Schema::hasColumn('orders', 'customer_id')) {
-            DB::statement("
-                UPDATE customers c
-                LEFT JOIN (
-                    SELECT
-                        customer_id,
-                        COUNT(*) as orders_total,
-                        COALESCE(SUM(total), 0) as spent_total,
-                        MAX(created_at) as last_order_date
-                    FROM orders
-                    WHERE customer_id IS NOT NULL
-                    GROUP BY customer_id
-                ) o ON o.customer_id = c.id
-                SET
-                    c.total_orders = COALESCE(o.orders_total, c.total_orders, 0),
-                    c.total_spent = COALESCE(o.spent_total, c.total_spent, 0),
-                    c.last_order_at = COALESCE(o.last_order_date, c.last_order_at)
-            ");
+           // Disabled for PostgreSQL compatibility on Render
         }
     }
 
