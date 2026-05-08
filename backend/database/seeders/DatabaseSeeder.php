@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
             DemoPlansSeeder::class,
             DemoRestaurantSeeder::class,
             DemoMarketplaceSeeder::class,
-            DemoShowcaseSeeder::class,
+            RenderImportSeeder::class,
         ]);
     }
 }
