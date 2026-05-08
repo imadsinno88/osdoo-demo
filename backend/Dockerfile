@@ -6,6 +6,7 @@ RUN apt-get update && apt-get install -y \
     unzip \
     zip \
     libzip-dev \
+    libpq-dev \
 && docker-php-ext-install pdo pdo_mysql pdo_pgsql pgsql zip
 RUN a2enmod rewrite
 
