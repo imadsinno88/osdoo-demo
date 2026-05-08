@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class RenderImportSeeder extends Seeder
 {
-  private array $allowedTables = [
+ private array $allowedTables = [
+    'restaurants',
     'categories',
     'marketplace_categories',
     'items',
@@ -48,7 +49,9 @@ class RenderImportSeeder extends Seeder
                 foreach ($columns as $index => $column) {
                     $data[$column] = $this->normalizeValue($values[$index] ?? null);
                 }
-
+if ($table === 'restaurants') {
+    unset($data['marketplace_tags']);
+}
                 DB::table($table)->updateOrInsert(
                     ['id' => $data['id'] ?? null],
                     $data
