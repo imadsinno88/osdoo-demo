@@ -1,0 +1,15 @@
+<svg width="640" height="640" viewBox="0 0 640 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="640" rx="120" fill="#0F172A"/>
+  <rect x="48" y="48" width="544" height="544" rx="96" fill="url(#paint0_linear)"/>
+  <circle cx="230" cy="240" r="84" fill="#F8FAFC" fill-opacity="0.16"/>
+  <circle cx="410" cy="390" r="104" fill="#F8FAFC" fill-opacity="0.14"/>
+  <path d="M204 316C204 250.771 256.771 198 322 198C387.229 198 440 250.771 440 316V322C440 387.229 387.229 440 322 440H240C220.118 440 204 423.882 204 404V316Z" fill="#F8FAFC"/>
+  <path d="M278 248H352C395.078 248 430 282.922 430 326C430 369.078 395.078 404 352 404H278V248Z" fill="#14B8A6"/>
+  <text x="84" y="548" fill="#F8FAFC" font-family="Arial, sans-serif" font-size="54" font-weight="700">FreshMart Demo</text>
+  <defs>
+    <linearGradient id="paint0_linear" x1="64" y1="64" x2="560" y2="576" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#22C55E"/>
+    </linearGradient>
+  </defs>
+</svg>
