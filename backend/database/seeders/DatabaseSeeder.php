@@ -11,12 +11,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-       $this->call([
-    PlatformAdminSeeder::class,
-    DemoPlansSeeder::class,
-    DemoRestaurantSeeder::class,
-    DemoMarketplaceSeeder::class,
-    RenderImportSeeder::class,
-]);
+        $this->call([
+            PlatformAdminSeeder::class,
+            DemoPlansSeeder::class,
+            DemoRestaurantSeeder::class,
+            DemoMarketplaceSeeder::class,
+        ]);
     }
 }
