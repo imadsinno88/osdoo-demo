@@ -8,12 +8,9 @@ use Illuminate\Support\Facades\DB;
 class RenderImportSeeder extends Seeder
 {
     private array $allowedTables = [
-        'restaurants',
-        'categories',
-        'marketplace_categories',
-        'items',
-        'payment_methods',
-    ];
+    'marketplace_categories',
+    'payment_methods',
+];
 
     public function run(): void
     {
