@@ -6,8 +6,7 @@ RUN apt-get update && apt-get install -y \
     unzip \
     zip \
     libzip-dev \
-    && docker-php-ext-install pdo pdo_mysql zip
-
+&& docker-php-ext-install pdo pdo_mysql pdo_pgsql pgsql zip
 RUN a2enmod rewrite
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
