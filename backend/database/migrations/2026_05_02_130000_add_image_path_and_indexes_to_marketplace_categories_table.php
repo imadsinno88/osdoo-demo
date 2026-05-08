@@ -54,9 +54,18 @@ return new class extends Migration
     }
 
     private function indexExists(string $table, string $indexName): bool
-    {
-        $result = DB::select('SHOW INDEX FROM `' . $table . '` WHERE Key_name = ?', [$indexName]);
+{
+    if (DB::connection()->getDriverName() === 'pgsql') {
+        $result = DB::select(
+            "SELECT 1 FROM pg_indexes WHERE tablename = ? AND indexname = ? LIMIT 1",
+            [$table, $indexName]
+        );
 
         return $result !== [];
     }
+
+    $result = DB::select('SHOW INDEX FROM `' . $table . '` WHERE Key_name = ?', [$indexName]);
+
+    return $result !== [];
+}
 };
