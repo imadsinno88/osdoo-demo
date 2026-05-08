@@ -140,11 +140,11 @@ return new class extends Migration
     {
         $database = DB::getDatabaseName();
 
-        return DB::table('information_schema.TABLE_CONSTRAINTS')
-            ->where('CONSTRAINT_SCHEMA', $database)
-            ->where('TABLE_NAME', $table)
-            ->where('CONSTRAINT_NAME', $constraint)
-            ->where('CONSTRAINT_TYPE', 'FOREIGN KEY')
-            ->exists();
+        return DB::table('information_schema.table_constraints')
+    ->where('constraint_schema', $database)
+    ->where('table_name', $table)
+    ->where('constraint_name', $constraint)
+    ->where('constraint_type', 'FOREIGN KEY')
+    ->exists();
     }
 };
