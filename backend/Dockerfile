@@ -12,7 +12,7 @@ RUN a2enmod rewrite
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-COPY backend/ /var/www/html/
+COPY . /var/www/html/
 
 WORKDIR /var/www/html
 RUN touch database/database.sqlite
